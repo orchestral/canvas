@@ -54,6 +54,9 @@
         "laravel/framework": "<12.40.0|>=13.0.0"
     },
     "config": {
+        "audit": {
+            "block-insecure": true
+        },
         "preferred-install": {
             "laravel/framework": "source",
             "*": "auto"
