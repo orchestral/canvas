@@ -2,15 +2,6 @@
 
 This changelog references the relevant changes (bug and security fixes) done to `orchestra/canvas`.
 
-## 9.3.0
-
-Released: 2026-12-18
-
-### Changes
-
-* Update minimum support for Laravel Framework v11.45.0+. ([v11.43.0...v11.45.0](https://github.com/laravel/framework/compare/v11.43.0...v11.45.0))
-* Update minimum support for Testbench Core v9.12.0+. ([v9.11.0...v9.12.0](https://github.com/orchestral/testbench-core/compare/v9.11.0...v9.12.0))
-
 ## 9.2.2
 
 Released: 2025-02-19
