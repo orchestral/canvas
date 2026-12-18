@@ -4,15 +4,12 @@ name: prepare-release
 # from the merged PRs and the minimum supported dependencies since the last release.
 # Edit the entry on the PR if needed: merging it tags and publishes the release (see release.yaml).
 #
-# Run it with: gh workflow run prepare-release.yaml -f branch=11.x -f bump=minor
+# The release branch is the one picked in "Use workflow from" (github.ref_name).
+# Run it with: gh workflow run prepare-release.yaml --ref 11.x -f bump=minor
 
 on:
   workflow_dispatch:
     inputs:
-      branch:
-        description: 'Branch to release (e.g. 11.x)'
-        required: true
-        type: string
       bump:
         description: 'Version to bump'
         required: true
@@ -26,7 +23,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: prepare-release-${{ inputs.branch }}
+  group: prepare-release-${{ github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -34,10 +31,16 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
-      BRANCH: ${{ inputs.branch }}
-      PR_BRANCH: chore/release-${{ inputs.branch }}
+      BRANCH: ${{ github.ref_name }}
+      PR_BRANCH: chore/release-${{ github.ref_name }}
 
     steps:
+      - name: Ensure a release branch is selected
+        if: github.ref_type != 'branch' || !endsWith(github.ref_name, '.x')
+        run: |
+          echo "::error::Run this workflow from a release branch (e.g. 11.x), not '${GITHUB_REF_NAME}'."
+          exit 1
+
       # A GitHub App token (rather than GITHUB_TOKEN) lets the generated PR trigger the test workflows.
       # Requires the TESTBENCH_APP_CLIENT_ID variable and TESTBENCH_APP_PRIVATE_KEY secret.
       - name: Generate GitHub App token
@@ -54,10 +57,10 @@ jobs:
           sparse-checkout: .github/scripts
 
       # Full history and tags: the changelog lists the PRs merged since the last release tag.
-      - name: Checkout ${{ inputs.branch }}
+      - name: Checkout ${{ github.ref_name }}
         uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.branch }}
+          ref: ${{ github.ref_name }}
           path: package
           fetch-depth: 0
           token: ${{ steps.app-token.outputs.token }}
