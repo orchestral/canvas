@@ -9,7 +9,7 @@ class ResourceMakeCommandTest extends TestCase
         'app/Http/Resources/FooResourceCollection.php',
     ];
 
-    public function testItCanGenerateResourceFile()
+    public function testItCanGenerateResourceFile(): void
     {
         $this->artisan('make:resource', ['name' => 'FooResource'])
             ->assertExitCode(0);
@@ -21,7 +21,7 @@ class ResourceMakeCommandTest extends TestCase
         ], 'app/Http/Resources/FooResource.php');
     }
 
-    public function testItCanGenerateResourceCollectionFile()
+    public function testItCanGenerateResourceCollectionFile(): void
     {
         $this->artisan('make:resource', ['name' => 'FooResourceCollection', '--collection' => true])
             ->assertExitCode(0);
@@ -31,5 +31,21 @@ class ResourceMakeCommandTest extends TestCase
             'use Illuminate\Http\Resources\Json\ResourceCollection;',
             'class FooResourceCollection extends ResourceCollection',
         ], 'app/Http/Resources/FooResourceCollection.php');
+    }
+
+    public function testItCanGenerateJsonApiResourceFile(): void
+    {
+        $this->artisan('make:resource', ['name' => 'FooResource', '--json-api' => true])
+            ->assertExitCode(0);
+
+        $this->assertFileContains([
+            'namespace App\Http\Resources;',
+            'use Illuminate\Http\Resources\JsonApi\JsonApiResource;',
+            'class FooResource extends JsonApiResource',
+        ], 'app/Http/Resources/FooResource.php');
+
+        $this->assertFileNotContains([
+            'use Illuminate\Http\Request;',
+        ], 'app/Http/Resources/FooResource.php');
     }
 }

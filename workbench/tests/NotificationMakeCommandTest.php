@@ -7,10 +7,11 @@ class NotificationMakeCommandTest extends TestCase
     protected $files = [
         'app/Notifications/FooNotification.php',
         'resources/views/foo-notification.blade.php',
+        'resources/views/mail/foo-notification.blade.php',
         'tests/Feature/Notifications/FooNotificationTest.php',
     ];
 
-    public function testItCanGenerateNotificationFile()
+    public function testItCanGenerateNotificationFile(): void
     {
         $this->artisan('make:notification', ['name' => 'FooNotification'])
             ->assertExitCode(0);
@@ -26,7 +27,7 @@ class NotificationMakeCommandTest extends TestCase
         $this->assertFilenameNotExists('tests/Feature/Notifications/FooNotificationTest.php');
     }
 
-    public function testItCanGenerateNotificationFileWithMarkdownOption()
+    public function testItCanGenerateNotificationFileWithMarkdownOption(): void
     {
         $this->artisan('make:notification', ['name' => 'FooNotification', '--markdown' => 'foo-notification'])
             ->assertExitCode(0);
@@ -42,7 +43,23 @@ class NotificationMakeCommandTest extends TestCase
         ], 'resources/views/foo-notification.blade.php');
     }
 
-    public function testItCanGenerateNotificationFileWithTest()
+    public function testItCanGenerateNotificationFileWithMarkdownOptionWithoutValue(): void
+    {
+        $this->artisan('make:notification', ['name' => 'FooNotification', '--markdown' => null])
+            ->assertExitCode(0);
+
+        $this->assertFileContains([
+            'namespace App\Notifications;',
+            'class FooNotification extends Notification',
+            "return (new MailMessage)->markdown('mail.foo-notification')",
+        ], 'app/Notifications/FooNotification.php');
+
+        $this->assertFileContains([
+            '<x-mail::message>',
+        ], 'resources/views/mail/foo-notification.blade.php');
+    }
+
+    public function testItCanGenerateNotificationFileWithTest(): void
     {
         $this->artisan('make:notification', ['name' => 'FooNotification', '--test' => true])
             ->assertExitCode(0);
@@ -52,7 +69,7 @@ class NotificationMakeCommandTest extends TestCase
         $this->assertFilenameExists('tests/Feature/Notifications/FooNotificationTest.php');
     }
 
-    public function testItCanGenerateNotificationFileWithNotInitialInput()
+    public function testItCanGenerateNotificationFileWithNotInitialInput(): void
     {
         $this->artisan('make:notification')
             ->expectsQuestion('What should the notification be named?', 'FooNotification')
@@ -63,7 +80,7 @@ class NotificationMakeCommandTest extends TestCase
         $this->assertFileDoesNotExist('resources/views/foo-notification.blade.php');
     }
 
-    public function testItCanGenerateNotificationFileWithMarkdownTemplateWithNotInitialInput()
+    public function testItCanGenerateNotificationFileWithMarkdownTemplateWithNotInitialInput(): void
     {
         $this->artisan('make:notification')
             ->expectsQuestion('What should the notification be named?', 'FooNotification')

@@ -54,7 +54,7 @@ class ComponentMakeCommandTest extends TestCase
             'namespace App\View\Components;',
             'use Illuminate\View\Component;',
             'class Foo extends Component',
-            "return <<<'blade'",
+            "<<<'blade'",
         ], 'app/View/Components/Foo.php');
 
         $this->assertFilenameNotExists('resources/views/components/foo.blade.php');
