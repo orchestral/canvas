@@ -1,8 +1,6 @@
 <?php
 
-namespace Integration\Generators;
-
-use Illuminate\Tests\Integration\Generators\TestCase;
+namespace Illuminate\Tests\Integration\Generators;
 
 class InterfaceMakeCommandTest extends TestCase
 {
@@ -12,7 +10,7 @@ class InterfaceMakeCommandTest extends TestCase
         'app/Interfaces/Gateway.php',
     ];
 
-    public function testItCanGenerateInterfaceFile()
+    public function testItCanGenerateInterfaceFile(): void
     {
         $this->artisan('make:interface', ['name' => 'Gateway'])
             ->assertExitCode(0);
@@ -23,7 +21,7 @@ class InterfaceMakeCommandTest extends TestCase
         ], 'app/Gateway.php');
     }
 
-    public function testItCanGenerateInterfaceFileWhenContractsFolderExists()
+    public function testItCanGenerateInterfaceFileWhenContractsFolderExists(): void
     {
         $interfacesFolderPath = app_path('Contracts');
 
@@ -43,7 +41,7 @@ class InterfaceMakeCommandTest extends TestCase
         $files->deleteDirectory($interfacesFolderPath);
     }
 
-    public function testItCanGenerateInterfaceFileWhenInterfacesFolderExists()
+    public function testItCanGenerateInterfaceFileWhenInterfacesFolderExists(): void
     {
         $interfacesFolderPath = app_path('Interfaces');
 
